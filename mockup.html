@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome Landing Page - Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 10px 0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #3d3d3d;
+            border-color: #3b82f6;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+            grid-auto-rows: 100px;
+        }
+
+        /* Widget base styles */
+        .widget {
+            background: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .widget:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .widget-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .widget-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .widget-btn {
+            background: transparent;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            padding: 4px 12px;
+            color: #a0a0a0;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .widget-btn:hover {
+            background: #3d3d3d;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+
+        /* Search Widget */
+        .search-widget {
+            grid-column: span 12;
+            grid-row: span 1;
+            padding: 0;
+            overflow: visible;
+            position: relative;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 12px;
+            padding: 18px 24px 18px 50px;
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0a0a0;
+            font-size: 20px;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 12px;
+            padding: 12px;
+            display: none;
+            z-index: 1000;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .search-dropdown.active {
+            display: block;
+        }
+
+        .search-category {
+            margin-bottom: 16px;
+        }
+
+        .search-category-title {
+            font-size: 12px;
+            color: #a0a0a0;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+
+        .search-result {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-result:hover {
+            background: #3d3d3d;
+        }
+
+        .search-result-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: #3b82f6;
+            flex-shrink: 0;
+        }
+
+        .search-result-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-result-title {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-url {
+            font-size: 12px;
+            color: #a0a0a0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Bookmarks Widget */
+        .bookmarks-widget {
+            grid-column: span 6;
+            grid-row: span 4;
+        }
+
+        .bookmark-folder {
+            margin-bottom: 16px;
+        }
+
+        .folder-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .folder-header:hover {
+            background: #3d3d3d;
+        }
+
+        .folder-icon {
+            font-size: 16px;
+        }
+
+        .folder-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .folder-items {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .bookmark-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .bookmark-item:hover {
+            background: #3d3d3d;
+        }
+
+        .bookmark-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            background: #3b82f6;
+            flex-shrink: 0;
+        }
+
+        .bookmark-title {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        /* Quick Access Widget */
+        .quickaccess-widget {
+            grid-column: span 6;
+            grid-row: span 4;
+        }
+
+        .quickaccess-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .quickaccess-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quickaccess-item:hover {
+            background: #3d3d3d;
+        }
+
+        .quickaccess-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .quickaccess-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .add-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border: 1px dashed #404040;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #a0a0a0;
+            margin-top: 12px;
+        }
+
+        .add-link-btn:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Extra Widget */
+        .extra-widget {
+            grid-column: span 12;
+            grid-row: span 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666666;
+            font-size: 14px;
+            border-style: dashed;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: #2d2d2d;
+            border-left: 1px solid #404040;
+            padding: 30px;
+            transition: all 0.3s;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .settings-panel.active {
+            right: 0;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .settings-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: #a0a0a0;
+            cursor: pointer;
+            font-size: 24px;
+            padding: 4px;
+        }
+
+        .close-btn:hover {
+            color: #ffffff;
+        }
+
+        .settings-section {
+            margin-bottom: 30px;
+        }
+
+        .settings-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #a0a0a0;
+        }
+
+        .setting-item {
+            margin-bottom: 16px;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .setting-input {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .setting-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 12px;
+        }
+
+        .theme-option {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .theme-option.active {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: #1a1a1a;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .sync-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .bookmarks-widget,
+            .quickaccess-widget {
+                grid-column: span 12;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #404040;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4d4d4d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Chrome Landing</h1>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleSettings()">
+                    ⚙️ Settings
+                </button>
+                <button class="icon-btn" onclick="toggleTheme()">
+                    🌙 Theme
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid">
+            <!-- Search Widget -->
+            <div class="widget search-widget">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input
+                        type="text"
+                        class="search-input"
+                        placeholder="Search bookmarks and quick access..."
+                        onfocus="showSearchDropdown()"
+                        onblur="hideSearchDropdown()"
+                    >
+                    <div class="search-dropdown" id="searchDropdown">
+                        <div class="search-category">
+                            <div class="search-category-title">📚 Bookmarks</div>
+                            <div class="search-result">
+                                <div class="search-result-icon"></div>
+                                <div class="search-result-content">
+                                    <div class="search-result-title">GitHub</div>
+                                    <div class="search-result-url">github.com</div>
+                                </div>
+                            </div>
+                            <div class="search-result">
+                                <div class="search-result-icon"></div>
+                                <div class="search-result-content">
+                                    <div class="search-result-title">Gmail</div>
+                                    <div class="search-result-url">mail.google.com</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="search-category">
+                            <div class="search-category-title">⭐ Quick Access</div>
+                            <div class="search-result">
+                                <div class="search-result-icon"></div>
+                                <div class="search-result-content">
+                                    <div class="search-result-title">Figma</div>
+                                    <div class="search-result-url">figma.com</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookmarks Widget -->
+            <div class="widget bookmarks-widget">
+                <div class="widget-header">
+                    <div class="widget-title">📚 Bookmarks</div>
+                    <div class="widget-actions">
+                        <button class="widget-btn">🔄 Sync</button>
+                    </div>
+                </div>
+                <div class="bookmarks-content">
+                    <div class="bookmark-folder">
+                        <div class="folder-header">
+                            <span class="folder-icon">📁</span>
+                            <span class="folder-name">Work</span>
+                        </div>
+                        <div class="folder-items">
+                            <div class="bookmark-item">
+                                <div class="bookmark-icon"></div>
+                                <span class="bookmark-title">Gmail</span>
+                            </div>
+                            <div class="bookmark-item">
+                                <div class="bookmark-icon"></div>
+                                <span class="bookmark-title">Calendar</span>
+                            </div>
+                            <div class="bookmark-item">
+                                <div class="bookmark-icon"></div>
+                                <span class="bookmark-title">Slack</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bookmark-folder">
+                        <div class="folder-header">
+                            <span class="folder-icon">📁</span>
+                            <span class="folder-name">Dev Tools</span>
+                        </div>
+                        <div class="folder-items">
+                            <div class="bookmark-item">
+                                <div class="bookmark-icon"></div>
+                                <span class="bookmark-title">GitHub</span>
+                            </div>
+                            <div class="bookmark-item">
+                                <div class="bookmark-icon"></div>
+                                <span class="bookmark-title">VS Code Web</span>
+                            </div>
+                            <div class="bookmark-item">
+                                <div class="bookmark-icon"></div>
+                                <span class="bookmark-title">Stack Overflow</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Access Widget -->
+            <div class="widget quickaccess-widget">
+                <div class="widget-header">
+                    <div class="widget-title">⭐ Quick Access</div>
+                </div>
+                <div class="quickaccess-list">
+                    <div class="quickaccess-item">
+                        <div class="quickaccess-icon">G</div>
+                        <span class="quickaccess-title">GitHub</span>
+                    </div>
+                    <div class="quickaccess-item">
+                        <div class="quickaccess-icon">F</div>
+                        <span class="quickaccess-title">Figma</span>
+                    </div>
+                    <div class="quickaccess-item">
+                        <div class="quickaccess-icon">L</div>
+                        <span class="quickaccess-title">Linear</span>
+                    </div>
+                    <div class="quickaccess-item">
+                        <div class="quickaccess-icon">C</div>
+                        <span class="quickaccess-title">ChatGPT</span>
+                    </div>
+                </div>
+                <div class="add-link-btn">
+                    <span>➕</span>
+                    <span>Add Link</span>
+                </div>
+            </div>
+
+            <!-- Extra Widget Area -->
+            <div class="widget extra-widget">
+                <span>📊 Widget Area (Available for future widgets)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="overlay" id="overlay" onclick="toggleSettings()"></div>
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <div class="settings-title">⚙️ Settings</div>
+            <button class="close-btn" onclick="toggleSettings()">×</button>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-title">Grid Settings</div>
+            <div class="setting-item">
+                <label class="setting-label">Columns</label>
+                <input type="number" class="setting-input" value="12">
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Row Height (px)</label>
+                <input type="number" class="setting-input" value="100">
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Gap (px)</label>
+                <input type="number" class="setting-input" value="16">
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-title">Appearance</div>
+            <div class="setting-item">
+                <label class="setting-label">Theme</label>
+                <div class="theme-toggle">
+                    <div class="theme-option">☀️ Light</div>
+                    <div class="theme-option active">🌙 Dark</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-title">Cloud Sync</div>
+            <div class="sync-status">
+                <div class="sync-indicator"></div>
+                <div>
+                    <div style="font-size: 14px;">Connected</div>
+                    <div style="font-size: 12px; color: #a0a0a0;">Last sync: 2 min ago</div>
+                </div>
+            </div>
+            <button class="widget-btn" style="width: 100%; padding: 12px;">Sync Now</button>
+        </div>
+
+        <div class="settings-section">
+            <button class="widget-btn" style="width: 100%; padding: 12px; margin-bottom: 12px;">Reset Layout</button>
+            <button class="widget-btn" style="width: 100%; padding: 12px;">Export Config</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            const overlay = document.getElementById('overlay');
+            panel.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function toggleTheme() {
+            // Theme toggle logic would go here
+            alert('Theme toggle functionality - to be implemented');
+        }
+
+        function showSearchDropdown() {
+            setTimeout(() => {
+                document.getElementById('searchDropdown').classList.add('active');
+            }, 100);
+        }
+
+        function hideSearchDropdown() {
+            setTimeout(() => {
+                document.getElementById('searchDropdown').classList.remove('active');
+            }, 200);
+        }
+    </script>
+</body>
+</html>

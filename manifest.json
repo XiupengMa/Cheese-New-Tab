@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Custom Landing Page",
+  "version": "1.0.0",
+  "description": "Customizable landing page with drag-and-drop widgets",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://*/*"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+}

@@ -1,0 +1,159 @@
+import type { BookmarkNode } from '@/types';
+
+/**
+ * Service for interacting with Chrome Bookmarks API
+ */
+class BookmarkService {
+  /**
+   * Check if bookmarks API is available
+   */
+  static isAvailable(): boolean {
+    return typeof chrome !== 'undefined' && !!chrome?.bookmarks;
+  }
+
+  /**
+   * Fetch all bookmarks as tree
+   */
+  static async fetchBookmarks(): Promise<BookmarkNode[]> {
+    if (!this.isAvailable()) {
+      console.warn('Bookmarks API not available');
+      return [];
+    }
+
+    const tree = await chrome.bookmarks.getTree();
+    return this.transformBookmarkTree(tree);
+  }
+
+  /**
+   * Transform Chrome bookmark tree to our format
+   */
+  private static transformBookmarkTree(
+    nodes: chrome.bookmarks.BookmarkTreeNode[]
+  ): BookmarkNode[] {
+    return nodes.map((node) => ({
+      id: node.id,
+      title: node.title || 'Untitled',
+      url: node.url,
+      dateAdded: node.dateAdded,
+      parentId: node.parentId,
+      type: node.url ? 'bookmark' : 'folder',
+      children: node.children
+        ? this.transformBookmarkTree(node.children)
+        : undefined,
+    }));
+  }
+
+  /**
+   * Get specific bookmark folder
+   */
+  static async getFolder(folderId: string): Promise<BookmarkNode> {
+    if (!this.isAvailable()) {
+      throw new Error('Bookmarks API not available');
+    }
+
+    const [folder] = await chrome.bookmarks.getSubTree(folderId);
+    return this.transformBookmarkTree([folder])[0];
+  }
+
+  /**
+   * Search bookmarks
+   */
+  static async searchBookmarks(query: string): Promise<BookmarkNode[]> {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
+    const results = await chrome.bookmarks.search(query);
+    return this.transformBookmarkTree(results);
+  }
+
+  /**
+   * Get bookmark by ID
+   */
+  static async getBookmark(id: string): Promise<BookmarkNode> {
+    if (!this.isAvailable()) {
+      throw new Error('Bookmarks API not available');
+    }
+
+    const [bookmark] = await chrome.bookmarks.get(id);
+    return this.transformBookmarkTree([bookmark])[0];
+  }
+
+  /**
+   * Flatten bookmark tree for search
+   */
+  static flattenBookmarks(nodes: BookmarkNode[]): BookmarkNode[] {
+    const flat: BookmarkNode[] = [];
+
+    function traverse(nodes: BookmarkNode[]) {
+      for (const node of nodes) {
+        if (node.type === 'bookmark') {
+          flat.push(node);
+        }
+        if (node.children) {
+          traverse(node.children);
+        }
+      }
+    }
+
+    traverse(nodes);
+    return flat;
+  }
+
+  /**
+   * Get all folders from bookmark tree (not individual bookmarks)
+   */
+  static getAllFolders(nodes: BookmarkNode[]): BookmarkNode[] {
+    const folders: BookmarkNode[] = [];
+
+    function traverse(nodes: BookmarkNode[]) {
+      for (const node of nodes) {
+        if (node.type === 'folder' && node.title !== 'Bookmarks') {
+          folders.push(node);
+        }
+        if (node.children) {
+          traverse(node.children);
+        }
+      }
+    }
+
+    traverse(nodes);
+    return folders;
+  }
+
+  /**
+   * Filter bookmarks to only include specified folders
+   */
+  static filterByFolders(nodes: BookmarkNode[], folderIds: string[]): BookmarkNode[] {
+    if (folderIds.length === 0) {
+      return nodes; // No filter, return all
+    }
+
+    const result: BookmarkNode[] = [];
+
+    function findFolder(nodes: BookmarkNode[], targetId: string): BookmarkNode | null {
+      for (const node of nodes) {
+        if (node.id === targetId && node.type === 'folder') {
+          return node;
+        }
+        if (node.children) {
+          const found = findFolder(node.children, targetId);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    // Find and include each selected folder
+    for (const folderId of folderIds) {
+      const folder = findFolder(nodes, folderId);
+      if (folder) {
+        result.push(folder);
+      }
+    }
+
+    return result;
+  }
+}
+
+export default BookmarkService;
