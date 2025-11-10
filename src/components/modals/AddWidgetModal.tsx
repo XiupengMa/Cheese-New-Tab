@@ -104,14 +104,14 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
   return (
     <div
       className="fixed inset-0 flex items-center justify-center z-50"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+      style={{ backgroundColor: 'var(--modal-overlay)' }}
       onClick={onClose}
     >
       <div
         className="rounded-xl border p-6 max-w-md w-full"
         style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          borderColor: 'var(--border)',
+          backgroundColor: 'var(--modal-bg)',
+          borderColor: 'var(--modal-border)',
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
@@ -119,13 +119,13 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold" style={{ color: '#1a1a1a' }}>
+          <h2 className="text-xl font-semibold" style={{ color: 'var(--modal-text)' }}>
             Add New Widget
           </h2>
           <button
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-opacity-50 transition-all"
-            style={{ color: '#666666' }}
+            style={{ color: 'var(--modal-text-secondary)' }}
           >
             <X size={20} />
           </button>
@@ -133,7 +133,7 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
 
         {/* Widget Type Selection */}
         <div className="mb-6">
-          <label className="block text-sm font-medium mb-3" style={{ color: '#1a1a1a' }}>
+          <label className="block text-sm font-medium mb-3" style={{ color: 'var(--modal-text)' }}>
             Widget Type
           </label>
           <div className="space-y-2">
@@ -144,8 +144,8 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
                 className="w-full p-4 rounded-lg border transition-all text-left flex items-start gap-3"
                 style={{
                   backgroundColor: selectedType === widgetType.type ? 'var(--accent)' : 'transparent',
-                  borderColor: selectedType === widgetType.type ? 'var(--accent)' : 'rgba(0, 0, 0, 0.3)',
-                  color: selectedType === widgetType.type ? '#fff' : '#1a1a1a',
+                  borderColor: selectedType === widgetType.type ? 'var(--accent)' : 'var(--modal-border)',
+                  color: selectedType === widgetType.type ? '#fff' : 'var(--modal-text)',
                 }}
               >
                 <div className="flex-shrink-0 mt-1">{widgetType.icon}</div>
@@ -154,7 +154,7 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
                   <div
                     className="text-sm"
                     style={{
-                      color: selectedType === widgetType.type ? 'rgba(255, 255, 255, 0.8)' : '#666666',
+                      color: selectedType === widgetType.type ? 'rgba(255, 255, 255, 0.8)' : 'var(--modal-text-secondary)',
                     }}
                   >
                     {widgetType.description}
@@ -168,7 +168,7 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
         {/* Widget Name */}
         {selectedType && (
           <div className="mb-6">
-            <label className="block text-sm font-medium mb-2" style={{ color: '#1a1a1a' }}>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--modal-text)' }}>
               Widget Name
             </label>
             <input
@@ -190,7 +190,7 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
         {/* Widget Emoji */}
         {selectedType && (
           <div className="mb-6">
-            <label className="block text-sm font-medium mb-2" style={{ color: '#1a1a1a' }}>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--modal-text)' }}>
               Widget Icon
             </label>
             <EmojiPicker value={widgetEmoji} onChange={setWidgetEmoji} />

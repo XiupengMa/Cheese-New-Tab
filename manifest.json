@@ -6,12 +6,16 @@
   "permissions": [
     "bookmarks",
     "storage",
-    "unlimitedStorage",
-    "favicon"
+    "unlimitedStorage"
   ],
   "host_permissions": [
-    "https://*/*"
+    "https://*/*",
+    "http://*/*"
   ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "chrome_url_overrides": {
     "newtab": "index.html"
   }

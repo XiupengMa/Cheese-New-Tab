@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, List, Grid, Edit2, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import { useStore } from "@/store";
 import Favicon from "@/components/common/Favicon";
+import { ICON_SIZE_CONSTRAINTS } from "@/utils/constants";
 import type { Widget, QuickAccessConfig, QuickAccessLink } from "@/types";
 
 interface Props {
@@ -18,7 +19,7 @@ export default function QuickAccessWidget({ widget }: Props) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState(widget.name);
 
-  const { links, displayStyle, showUrls, iconSize = 32 } = config;
+  const { links, displayStyle, showUrls, iconSize = ICON_SIZE_CONSTRAINTS.default } = config;
 
   const toggleLayout = () => {
     const newStyle = displayStyle === "list" ? "icon" : "list";
@@ -26,12 +27,12 @@ export default function QuickAccessWidget({ widget }: Props) {
   };
 
   const increaseIconSize = () => {
-    const newSize = Math.min(iconSize + 8, 64);
+    const newSize = Math.min(iconSize + ICON_SIZE_CONSTRAINTS.step, ICON_SIZE_CONSTRAINTS.max);
     updateWidgetConfig(widget.id, { iconSize: newSize });
   };
 
   const decreaseIconSize = () => {
-    const newSize = Math.max(iconSize - 8, 16);
+    const newSize = Math.max(iconSize - ICON_SIZE_CONSTRAINTS.step, ICON_SIZE_CONSTRAINTS.min);
     updateWidgetConfig(widget.id, { iconSize: newSize });
   };
 
@@ -150,7 +151,7 @@ export default function QuickAccessWidget({ widget }: Props) {
                 onClick={decreaseIconSize}
                 className="btn-secondary p-1"
                 title="Decrease icon size"
-                disabled={iconSize <= 16}
+                disabled={iconSize <= ICON_SIZE_CONSTRAINTS.min}
               >
                 <ZoomOut size={12} />
               </button>
@@ -158,7 +159,7 @@ export default function QuickAccessWidget({ widget }: Props) {
                 onClick={increaseIconSize}
                 className="btn-secondary p-1"
                 title="Increase icon size"
-                disabled={iconSize >= 64}
+                disabled={iconSize >= ICON_SIZE_CONSTRAINTS.max}
               >
                 <ZoomIn size={12} />
               </button>
@@ -403,14 +404,14 @@ function LinkModal({
   return (
     <div
       className="fixed inset-0 flex items-center justify-center z-50"
-      style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+      style={{ backgroundColor: "var(--modal-overlay)" }}
       onClick={onClose}
     >
       <div
         className="rounded-xl border p-6 w-full max-w-md"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.95)",
-          borderColor: "var(--border)",
+          backgroundColor: "var(--modal-bg)",
+          borderColor: "var(--modal-border)",
           backdropFilter: "blur(20px) saturate(180%)",
           WebkitBackdropFilter: "blur(20px) saturate(180%)",
           boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.4)",
@@ -419,7 +420,7 @@ function LinkModal({
       >
         <h2
           className="text-xl font-semibold mb-4"
-          style={{ color: "#1a1a1a" }}
+          style={{ color: "var(--modal-text)" }}
         >
           {link ? "Edit Link" : "Add Link"}
         </h2>
@@ -428,7 +429,7 @@ function LinkModal({
           <div>
             <label
               className="block text-sm mb-2"
-              style={{ color: "#1a1a1a" }}
+              style={{ color: "var(--modal-text)" }}
             >
               URL *
             </label>
@@ -446,7 +447,7 @@ function LinkModal({
           <div>
             <label
               className="block text-sm mb-2"
-              style={{ color: "#1a1a1a" }}
+              style={{ color: "var(--modal-text)" }}
             >
               Title (optional)
             </label>

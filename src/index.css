@@ -43,16 +43,30 @@
     --text: #ffffff;
     --text-secondary: #a0a0a0;
     --accent: #3b82f6;
+
+    /* Modal colors - semi-transparent for glassmorphism */
+    --modal-overlay: rgba(0, 0, 0, 0.5);
+    --modal-bg: rgba(45, 45, 45, 0.85);
+    --modal-text: #ffffff;
+    --modal-text-secondary: #a0a0a0;
+    --modal-border: rgba(64, 64, 64, 0.5);
   }
 
   /* Light theme */
   .light {
     --bg: #ffffff;
-    --widget-bg: rgba(245, 245, 245, 0.9);
+    --widget-bg: rgba(245, 245, 245, 0.1);
     --border: rgba(224, 224, 224, 0.3);
     --text: #1a1a1a;
     --text-secondary: #666666;
     --accent: #3b82f6;
+
+    /* Modal colors - semi-transparent for glassmorphism */
+    --modal-overlay: rgba(0, 0, 0, 0.5);
+    --modal-bg: rgba(255, 255, 255, 0.85);
+    --modal-text: #1a1a1a;
+    --modal-text-secondary: #666666;
+    --modal-border: rgba(224, 224, 224, 0.5);
   }
 
   body {

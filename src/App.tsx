@@ -28,17 +28,8 @@ function App() {
     const nextIndex = (wallpaperIndex + 1) % WALLPAPERS.length;
     localStorage.setItem('wallpaperIndex', nextIndex.toString());
     const wallpaper = WALLPAPERS[wallpaperIndex];
-    console.log('Setting wallpaper:', wallpaper, 'Index:', wallpaperIndex);
     setCurrentWallpaper(wallpaper);
   }, [loadConfig]);
-
-  useEffect(() => {
-    // Apply wallpaper background color removal
-    console.log('Current wallpaper state:', currentWallpaper);
-    if (currentWallpaper) {
-      console.log('Wallpaper will be applied via div styling');
-    }
-  }, [currentWallpaper]);
 
   useEffect(() => {
     // Apply theme to document

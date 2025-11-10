@@ -37,7 +37,7 @@ export default function EmojiPicker({ value, onChange }: Props) {
       </div>
 
       <div>
-        <label className="block text-sm mb-2" style={{ color: '#1a1a1a' }}>
+        <label className="block text-sm mb-2" style={{ color: 'var(--modal-text)' }}>
           Or enter any emoji
         </label>
         <input

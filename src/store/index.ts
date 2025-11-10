@@ -27,9 +27,6 @@ interface AppState {
   // Bookmarks
   bookmarks: BookmarkNode[];
 
-  // UI
-  settingsPanelOpen: boolean;
-
   // Actions
   loadConfig: () => Promise<void>;
   updateConfig: (updates: Partial<Config['user']>) => Promise<void>;
@@ -47,9 +44,6 @@ interface AppState {
   clearSearch: () => void;
 
   setBookmarks: (bookmarks: BookmarkNode[]) => void;
-
-  toggleSettingsPanel: () => void;
-  setSettingsPanelOpen: (open: boolean) => void;
 }
 
 export const useStore = create<AppState>()(
@@ -61,7 +55,6 @@ export const useStore = create<AppState>()(
     searchQuery: '',
     searchResults: [],
     bookmarks: [],
-    settingsPanelOpen: false,
 
     // Load config from storage
     loadConfig: async () => {
@@ -200,14 +193,6 @@ export const useStore = create<AppState>()(
       // Save bookmarks to storage
       StorageService.set(STORAGE_KEYS.BOOKMARKS, bookmarks);
     },
-
-    // UI actions
-    toggleSettingsPanel: () =>
-      set((state) => ({
-        settingsPanelOpen: !state.settingsPanelOpen,
-      })),
-
-    setSettingsPanelOpen: (open) => set({ settingsPanelOpen: open }),
   }))
 );
 

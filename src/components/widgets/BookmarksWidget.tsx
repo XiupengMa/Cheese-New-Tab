@@ -4,6 +4,7 @@ import { RefreshCw, ChevronRight, ChevronDown, Folder, ExternalLink, Trash2, Set
 import { useStore } from '@/store';
 import BookmarkService from '@/services/bookmarkService';
 import Favicon from '@/components/common/Favicon';
+import { ICON_SIZE_CONSTRAINTS } from '@/utils/constants';
 import type { Widget, BookmarksConfig, BookmarkNode } from '@/types';
 
 interface Props {
@@ -106,15 +107,15 @@ export default function BookmarksWidget({ widget }: Props) {
     }
   };
 
-  const iconSize = config.iconSize ?? 32;
+  const iconSize = config.iconSize ?? ICON_SIZE_CONSTRAINTS.default;
 
   const increaseIconSize = () => {
-    const newSize = Math.min(iconSize + 8, 64);
+    const newSize = Math.min(iconSize + ICON_SIZE_CONSTRAINTS.step, ICON_SIZE_CONSTRAINTS.max);
     updateWidgetConfig(widget.id, { iconSize: newSize });
   };
 
   const decreaseIconSize = () => {
-    const newSize = Math.max(iconSize - 8, 16);
+    const newSize = Math.max(iconSize - ICON_SIZE_CONSTRAINTS.step, ICON_SIZE_CONSTRAINTS.min);
     updateWidgetConfig(widget.id, { iconSize: newSize });
   };
 
@@ -331,7 +332,7 @@ export default function BookmarksWidget({ widget }: Props) {
                 onClick={decreaseIconSize}
                 className="btn-secondary p-1"
                 title="Decrease icon size"
-                disabled={iconSize <= 16}
+                disabled={iconSize <= ICON_SIZE_CONSTRAINTS.min}
               >
                 <ZoomOut size={12} />
               </button>
@@ -339,7 +340,7 @@ export default function BookmarksWidget({ widget }: Props) {
                 onClick={increaseIconSize}
                 className="btn-secondary p-1"
                 title="Increase icon size"
-                disabled={iconSize >= 64}
+                disabled={iconSize >= ICON_SIZE_CONSTRAINTS.max}
               >
                 <ZoomIn size={12} />
               </button>
@@ -622,9 +623,9 @@ function FolderSelectorModal({
                   className="p-0"
                 >
                   {isExpanded ? (
-                    <ChevronDown size={16} style={{ color: 'var(--text-secondary)' }} />
+                    <ChevronDown size={16} style={{ color: 'var(--modal-text-secondary)' }} />
                   ) : (
-                    <ChevronRight size={16} style={{ color: 'var(--text-secondary)' }} />
+                    <ChevronRight size={16} style={{ color: 'var(--modal-text-secondary)' }} />
                   )}
                 </button>
               )}
@@ -637,10 +638,10 @@ function FolderSelectorModal({
                 style={{ accentColor: 'var(--accent)' }}
                 onClick={(e) => e.stopPropagation()}
               />
-              <Folder size={16} style={{ color: 'var(--text-secondary)' }} />
+              <Folder size={16} style={{ color: 'var(--modal-text-secondary)' }} />
               <span
                 className="flex-1 text-sm"
-                style={{ color: 'var(--text)' }}
+                style={{ color: 'var(--modal-text)' }}
               >
                 {node.title}
               </span>
@@ -664,24 +665,27 @@ function FolderSelectorModal({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 99999 }}
+      className="fixed inset-0 flex items-center justify-center z-50"
+      style={{ backgroundColor: 'var(--modal-overlay)' }}
       onClick={onClose}
     >
       <div
-        className="rounded-xl p-6 w-full max-w-md"
+        className="rounded-xl border p-6 w-full max-w-md"
         style={{
-          backgroundColor: 'var(--widget-bg)',
+          backgroundColor: 'var(--modal-bg)',
+          borderColor: 'var(--modal-border)',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           maxHeight: '80vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+          boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         <h2
           className="text-xl font-semibold mb-4"
-          style={{ color: 'var(--text)' }}
+          style={{ color: 'var(--modal-text)' }}
         >
           Select Bookmark Folders
         </h2>
@@ -701,7 +705,7 @@ function FolderSelectorModal({
           ) : (
             <p
               className="text-sm text-center py-4"
-              style={{ color: 'var(--text-secondary)' }}
+              style={{ color: 'var(--modal-text-secondary)' }}
             >
               No folders found. Sync bookmarks first.
             </p>
