@@ -15,7 +15,10 @@ export default function GridLayout() {
   const updateWidgetPosition = useStore((state) => state.updateWidgetPosition);
   const updateWidgetSize = useStore((state) => state.updateWidgetSize);
   const config = useStore((state) => state.config);
-  const [showDebug, setShowDebug] = useState(true);
+  const [showDebug, setShowDebug] = useState(() => {
+    const saved = localStorage.getItem('debugPanelOpen');
+    return saved === 'true';
+  });
   const [showGridLines, setShowGridLines] = useState(true);
   const [viewportWidth, setViewportWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
 
@@ -25,6 +28,11 @@ export default function GridLayout() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Save debug panel state to localStorage
+  useEffect(() => {
+    localStorage.setItem('debugPanelOpen', showDebug.toString());
+  }, [showDebug]);
 
   // Add critical grid styles
   const gridStyles = `
@@ -197,6 +205,8 @@ export default function GridLayout() {
             top: '80px',
             right: '20px',
             backgroundColor: 'var(--widget-bg)',
+            backdropFilter: 'blur(20px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
             border: '1px solid var(--border)',
             borderRadius: '8px',
             padding: '12px',
@@ -207,6 +217,7 @@ export default function GridLayout() {
             maxWidth: '350px',
             maxHeight: '80vh',
             overflow: 'auto',
+            boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.15)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -284,6 +295,8 @@ export default function GridLayout() {
             top: '80px',
             right: '20px',
             backgroundColor: 'var(--widget-bg)',
+            backdropFilter: 'blur(20px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
             border: '1px solid var(--border)',
             borderRadius: '8px',
             padding: '8px 12px',
@@ -291,6 +304,7 @@ export default function GridLayout() {
             fontSize: '11px',
             color: 'var(--text)',
             zIndex: 1000,
+            boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.15)',
           }}
         >
           Show Debug
@@ -351,7 +365,7 @@ export default function GridLayout() {
             style={{
               width: '100%',
               height: '100%',
-              overflow: widget.type === 'search' ? 'visible' : 'hidden',
+              overflow: 'visible',
               zIndex: widget.type === 'search' ? 10 : 1,
             }}
           >

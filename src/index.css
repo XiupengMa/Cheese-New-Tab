@@ -28,8 +28,8 @@
   /* Dark theme (default) */
   .dark {
     --bg: #1a1a1a;
-    --widget-bg: #2d2d2d;
-    --border: #404040;
+    --widget-bg: rgba(45, 45, 45, 0.4);
+    --border: rgba(64, 64, 64, 0.3);
     --text: #ffffff;
     --text-secondary: #a0a0a0;
     --accent: #3b82f6;
@@ -38,15 +38,14 @@
   /* Light theme */
   .light {
     --bg: #ffffff;
-    --widget-bg: #f5f5f5;
-    --border: #e0e0e0;
+    --widget-bg: rgba(245, 245, 245, 0.4);
+    --border: rgba(224, 224, 224, 0.3);
     --text: #1a1a1a;
     --text-secondary: #666666;
     --accent: #3b82f6;
   }
 
   body {
-    background-color: var(--bg);
     color: var(--text);
   }
 }
@@ -56,12 +55,21 @@
     @apply rounded-xl border;
     background-color: var(--widget-bg);
     border-color: var(--border);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      0 4px 8px 0 rgba(0, 0, 0, 0.2),
+      0 8px 16px 0 rgba(0, 0, 0, 0.25),
+      0 12px 32px 0 rgba(0, 0, 0, 0.2);
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
 
   .widget:hover {
-    @apply border-accent;
-    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+    border-color: var(--accent);
+    box-shadow:
+      0 4px 8px 0 rgba(59, 130, 246, 0.2),
+      0 8px 16px 0 rgba(59, 130, 246, 0.25),
+      0 12px 32px 0 rgba(0, 0, 0, 0.25);
   }
 
   .widget-header {
@@ -90,7 +98,9 @@
 
   .btn-secondary {
     @apply btn border;
-    background-color: transparent;
+    background-color: var(--widget-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-color: var(--border);
     color: var(--text);
   }
@@ -103,6 +113,8 @@
   .input {
     @apply w-full px-3 py-2 rounded-lg border outline-none text-sm;
     background-color: var(--widget-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-color: var(--border);
     color: var(--text);
     transition: border-color 100ms ease;
