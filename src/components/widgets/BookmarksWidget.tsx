@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { RefreshCw, ChevronRight, ChevronDown, Folder, ExternalLink, Trash2, Settings, List, Grid, Home } from 'lucide-react';
+import { RefreshCw, ChevronRight, ChevronDown, Folder, ExternalLink, Trash2, Settings, List, Grid, Home, ZoomIn, ZoomOut } from 'lucide-react';
 import { useStore } from '@/store';
 import BookmarkService from '@/services/bookmarkService';
 import Favicon from '@/components/common/Favicon';
@@ -104,6 +104,18 @@ export default function BookmarksWidget({ widget }: Props) {
     } else {
       updateWidgetConfig(widget.id, { displayStyle: newStyle });
     }
+  };
+
+  const iconSize = config.iconSize ?? 32;
+
+  const increaseIconSize = () => {
+    const newSize = Math.min(iconSize + 8, 64);
+    updateWidgetConfig(widget.id, { iconSize: newSize });
+  };
+
+  const decreaseIconSize = () => {
+    const newSize = Math.max(iconSize - 8, 16);
+    updateWidgetConfig(widget.id, { iconSize: newSize });
   };
 
   const toggleFolder = (folderId: string) => {
@@ -313,6 +325,26 @@ export default function BookmarksWidget({ widget }: Props) {
           >
             {config.displayStyle === 'list' ? <Grid size={12} /> : <List size={12} />}
           </button>
+          {config.displayStyle === 'grid' && (
+            <>
+              <button
+                onClick={decreaseIconSize}
+                className="btn-secondary p-1"
+                title="Decrease icon size"
+                disabled={iconSize <= 16}
+              >
+                <ZoomOut size={12} />
+              </button>
+              <button
+                onClick={increaseIconSize}
+                className="btn-secondary p-1"
+                title="Increase icon size"
+                disabled={iconSize >= 64}
+              >
+                <ZoomIn size={12} />
+              </button>
+            </>
+          )}
           <button
             onClick={handleDelete}
             className="btn-secondary p-1"
@@ -362,6 +394,7 @@ export default function BookmarksWidget({ widget }: Props) {
               <GridView
                 contents={getCurrentFolderContents()}
                 breadcrumbs={breadcrumbs}
+                iconSize={iconSize}
                 onNavigateToFolder={navigateToFolder}
                 onNavigateToBreadcrumb={navigateToBreadcrumb}
                 onBookmarkClick={handleBookmarkClick}
@@ -388,18 +421,21 @@ export default function BookmarksWidget({ widget }: Props) {
 function GridView({
   contents,
   breadcrumbs,
+  iconSize,
   onNavigateToFolder,
   onNavigateToBreadcrumb,
   onBookmarkClick,
 }: {
   contents: BookmarkNode[];
   breadcrumbs: { id: string; title: string }[];
+  iconSize: number;
   onNavigateToFolder: (folder: BookmarkNode) => void;
   onNavigateToBreadcrumb: (index: number) => void;
   onBookmarkClick: (url: string) => void;
 }) {
   const folders = contents.filter(node => node.type === 'folder');
   const bookmarksOnly = contents.filter(node => node.type === 'bookmark');
+  const minWidth = iconSize + 38; // icon size + padding
 
   return (
     <div className="flex flex-col h-full">
@@ -449,7 +485,7 @@ function GridView({
             {/* Folders Section */}
             {folders.length > 0 && (
               <div className="mb-3">
-                <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 1fr))' }}>
+                <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))` }}>
                   {folders.map((folder) => (
                     <button
                       key={folder.id}
@@ -463,7 +499,7 @@ function GridView({
                         e.currentTarget.style.backgroundColor = 'transparent';
                       }}
                     >
-                      <Folder size={32} style={{ color: 'var(--accent)' }} />
+                      <Folder size={iconSize} style={{ color: 'var(--accent)' }} />
                       <span
                         className="text-xs font-medium text-center line-clamp-2 w-full"
                         style={{ color: 'var(--text)', fontSize: '10px' }}
@@ -479,7 +515,7 @@ function GridView({
             {/* Bookmarks Section */}
             {bookmarksOnly.length > 0 && (
               <div>
-                <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 1fr))' }}>
+                <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))` }}>
                   {bookmarksOnly.map((bookmark) => (
                     <button
                       key={bookmark.id}
@@ -494,7 +530,7 @@ function GridView({
                       }}
                     >
                       {bookmark.url && (
-                        <Favicon url={bookmark.url} size={32} fallback={bookmark.title} className="rounded-lg" />
+                        <Favicon url={bookmark.url} size={iconSize} fallback={bookmark.title} className="rounded-lg" />
                       )}
                       <span
                         className="text-xs font-medium text-center line-clamp-2 w-full"

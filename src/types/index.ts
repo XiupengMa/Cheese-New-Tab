@@ -95,6 +95,7 @@ export interface BookmarksConfig {
   expandedFolders: string[];
   currentFolderId?: string | null;
   breadcrumbs?: { id: string; title: string }[];
+  iconSize?: number; // Icon size in pixels for grid view
 }
 
 export interface BookmarkNode {
@@ -117,6 +118,7 @@ export interface QuickAccessConfig {
   displayStyle: 'list' | 'icon';
   iconsEnabled: boolean;
   showUrls: boolean;
+  iconSize?: number; // Icon size in pixels for icon view
 }
 
 export interface QuickAccessLink {

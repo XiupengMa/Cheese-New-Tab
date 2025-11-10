@@ -110,7 +110,7 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
       <div
         className="rounded-xl border p-6 max-w-md w-full"
         style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.75)',
+          backgroundColor: 'rgba(255, 255, 255, 0.95)',
           borderColor: 'var(--border)',
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
