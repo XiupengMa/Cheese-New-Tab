@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import { useStore, selectQuickAccessWidget } from '@/store';
 import SearchService from '@/services/searchService';
 import BookmarkService from '@/services/bookmarkService';
@@ -11,6 +11,7 @@ interface Props {
 
 export default function SearchWidget({ widget }: Props) {
   const config = widget.config as SearchConfig;
+  const removeWidget = useStore((state) => state.removeWidget);
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -74,6 +75,12 @@ export default function SearchWidget({ widget }: Props) {
     setSelectedIndex(-1);
   };
 
+  const handleDelete = () => {
+    if (confirm(`Are you sure you want to delete "${widget.name}"?`)) {
+      removeWidget(widget.id);
+    }
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen || searchResults.length === 0) return;
 
@@ -116,31 +123,51 @@ export default function SearchWidget({ widget }: Props) {
   };
 
   return (
-    <div className="widget h-full" style={{ padding: 0, overflow: 'visible', zIndex: 10 }}>
-      <div className="relative" style={{ zIndex: 10 }}>
-        <div className="relative">
-          <div
-            className="absolute left-3 top-1/2 transform -translate-y-1/2"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <Search size={16} />
-          </div>
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={config.placeholder}
-            className="w-full py-2.5 pl-10 pr-4 rounded-xl border outline-none transition-all text-sm"
-            style={{
-              backgroundColor: 'var(--widget-bg)',
-              borderColor: isOpen ? 'var(--accent)' : 'var(--border)',
-              color: 'var(--text)',
-            }}
-            onFocus={() => query.length >= 2 && setIsOpen(true)}
-          />
+    <div className="widget h-full flex flex-col">
+      <div className="widget-header">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="text-base">{widget.emoji}</span>
+          <span className="font-semibold text-sm" style={{ color: 'var(--text)' }}>
+            {widget.name}
+          </span>
         </div>
+        <div className="flex items-center gap-1" onMouseDown={(e) => e.stopPropagation()}>
+          <button
+            onClick={handleDelete}
+            className="btn-secondary p-1"
+            title="Delete widget"
+          >
+            <Trash2 size={12} />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex-1 relative" style={{ overflow: 'visible', zIndex: 10 }}>
+        <div className="relative p-3" style={{ zIndex: 10 }}>
+          <div className="relative">
+            <div
+              className="absolute left-3 top-1/2 transform -translate-y-1/2"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <Search size={16} />
+            </div>
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={config.placeholder}
+              className="w-full py-2.5 pl-10 pr-4 rounded-xl border outline-none text-sm"
+              style={{
+                backgroundColor: 'var(--widget-bg)',
+                borderColor: isOpen ? 'var(--accent)' : 'var(--border)',
+                color: 'var(--text)',
+                transition: 'border-color 100ms ease',
+              }}
+              onFocus={() => query.length >= 2 && setIsOpen(true)}
+            />
+          </div>
 
         {isOpen && searchResults.length > 0 && (
           <div
@@ -268,6 +295,7 @@ export default function SearchWidget({ widget }: Props) {
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,8 @@
   "permissions": [
     "bookmarks",
     "storage",
-    "unlimitedStorage"
+    "unlimitedStorage",
+    "favicon"
   ],
   "host_permissions": [
     "https://*/*"

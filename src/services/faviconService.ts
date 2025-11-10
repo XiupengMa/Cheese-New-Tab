@@ -34,28 +34,116 @@ class FaviconService {
         return cached.dataUri;
       }
 
-      // Fetch favicon
-      const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
-      const response = await fetch(faviconUrl);
-      const blob = await response.blob();
+      // Try multiple sources in order of preference
+      let dataUri: string | null = null;
 
-      // Convert to data URI
-      const dataUri = await this.blobToDataUri(blob);
+      // 1. Try Chrome's favicon API if available (Chrome Extension context)
+      if (typeof chrome !== 'undefined' && chrome.runtime) {
+        dataUri = await this.tryChromeFavicon(url);
+      }
 
-      // Cache it
-      this.cache[domain] = {
-        dataUri,
-        fetchedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + CACHE_DURATION_MS).toISOString(),
-      };
+      // 2. Try direct favicon.ico from the domain
+      if (!dataUri) {
+        dataUri = await this.tryDirectFavicon(domain);
+      }
 
-      await this.saveCache();
+      // 3. Fall back to Google's favicon service
+      if (!dataUri) {
+        dataUri = await this.tryGoogleFavicon(domain);
+      }
+
+      // 4. Try DuckDuckGo's favicon service as final fallback
+      if (!dataUri) {
+        dataUri = await this.tryDuckDuckGoFavicon(domain);
+      }
+
+      // If we got a favicon, cache it
+      if (dataUri) {
+        this.cache[domain] = {
+          dataUri,
+          fetchedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + CACHE_DURATION_MS).toISOString(),
+        };
+        await this.saveCache();
+      }
 
       return dataUri;
     } catch (error) {
       console.error('Failed to fetch favicon:', error);
       return null;
     }
+  }
+
+  /**
+   * Try Chrome's built-in favicon
+   */
+  private static async tryChromeFavicon(url: string): Promise<string | null> {
+    try {
+      const faviconUrl = `chrome://favicon/size/32@1x/${url}`;
+      const response = await fetch(faviconUrl);
+      if (response.ok) {
+        const blob = await response.blob();
+        return await this.blobToDataUri(blob);
+      }
+    } catch (error) {
+      // Chrome favicon not available
+    }
+    return null;
+  }
+
+  /**
+   * Try direct favicon.ico from domain root
+   */
+  private static async tryDirectFavicon(domain: string): Promise<string | null> {
+    try {
+      const faviconUrl = `${domain}/favicon.ico`;
+      const response = await fetch(faviconUrl, { mode: 'cors' });
+      if (response.ok) {
+        const blob = await response.blob();
+        // Check if it's actually an image
+        if (blob.type.startsWith('image/')) {
+          return await this.blobToDataUri(blob);
+        }
+      }
+    } catch (error) {
+      // Direct fetch failed (likely CORS or 404)
+    }
+    return null;
+  }
+
+  /**
+   * Try Google's favicon service
+   */
+  private static async tryGoogleFavicon(domain: string): Promise<string | null> {
+    try {
+      const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+      const response = await fetch(faviconUrl);
+      if (response.ok) {
+        const blob = await response.blob();
+        return await this.blobToDataUri(blob);
+      }
+    } catch (error) {
+      // Google service failed
+    }
+    return null;
+  }
+
+  /**
+   * Try DuckDuckGo's favicon service
+   */
+  private static async tryDuckDuckGoFavicon(domain: string): Promise<string | null> {
+    try {
+      const hostname = new URL(domain).hostname;
+      const faviconUrl = `https://icons.duckduckgo.com/ip3/${hostname}.ico`;
+      const response = await fetch(faviconUrl);
+      if (response.ok) {
+        const blob = await response.blob();
+        return await this.blobToDataUri(blob);
+      }
+    } catch (error) {
+      // DuckDuckGo service failed
+    }
+    return null;
   }
 
   /**
@@ -102,6 +190,27 @@ class FaviconService {
   static async clearCache(): Promise<void> {
     this.cache = {};
     await StorageService.remove(STORAGE_KEYS.FAVICON_CACHE);
+  }
+
+  /**
+   * Clear cache for a specific domain
+   */
+  static async clearDomainCache(url: string): Promise<void> {
+    try {
+      const domain = new URL(url).origin;
+      delete this.cache[domain];
+      await this.saveCache();
+    } catch (error) {
+      console.error('Failed to clear domain cache:', error);
+    }
+  }
+
+  /**
+   * Force refresh favicon for a URL (bypass cache)
+   */
+  static async refreshFavicon(url: string): Promise<string | null> {
+    await this.clearDomainCache(url);
+    return await this.getFavicon(url);
   }
 }
 

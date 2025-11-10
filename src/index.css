@@ -53,9 +53,10 @@
 
 @layer components {
   .widget {
-    @apply rounded-xl border transition-all duration-200;
+    @apply rounded-xl border;
     background-color: var(--widget-bg);
     border-color: var(--border);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
   }
 
   .widget:hover {
@@ -73,7 +74,8 @@
   }
 
   .btn {
-    @apply px-3 py-1.5 rounded-lg transition-all duration-200 font-medium text-sm;
+    @apply px-3 py-1.5 rounded-lg font-medium text-sm;
+    transition: background-color 100ms ease, border-color 100ms ease, opacity 100ms ease;
   }
 
   .btn-primary {
@@ -99,10 +101,11 @@
   }
 
   .input {
-    @apply w-full px-3 py-2 rounded-lg border outline-none transition-all text-sm;
+    @apply w-full px-3 py-2 rounded-lg border outline-none text-sm;
     background-color: var(--widget-bg);
     border-color: var(--border);
     color: var(--text);
+    transition: border-color 100ms ease;
   }
 
   .input:focus {
@@ -137,18 +140,20 @@
   /* React Grid Layout overrides */
   .react-grid-layout {
     position: relative;
-    transition: height 200ms ease;
   }
 
   .react-grid-item {
     position: absolute;
-    transition: all 200ms ease;
-    transition-property: left, top;
+    transition: none;
   }
 
   .react-grid-item.cssTransforms {
     position: absolute;
-    transition-property: transform;
+    transition: none;
+  }
+
+  .react-grid-item:not(.react-grid-placeholder) {
+    transition: transform 150ms ease;
   }
 
   .react-grid-item > .react-resizable-handle {
@@ -171,7 +176,7 @@
     @apply rounded-xl;
     background: var(--accent);
     opacity: 0.2;
-    transition-duration: 100ms;
+    transition: none;
     z-index: 2;
     -webkit-user-select: none;
     -moz-user-select: none;

@@ -143,7 +143,7 @@ export default function QuickAccessWidget({ widget }: Props) {
         </div>
       </div>
 
-      <div className="widget-content flex-1 custom-scrollbar">
+      <div className="widget-content flex-1 custom-scrollbar" style={{ overflowX: 'hidden', overflowY: 'auto' }}>
         {links.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-3">
             <div

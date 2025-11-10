@@ -252,20 +252,6 @@ export default function BookmarksWidget({ widget }: Props) {
     });
   };
 
-  const getLastSyncText = () => {
-    if (!config.lastSyncTime) return 'Never synced';
-
-    const date = new Date(config.lastSyncTime);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins} min ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)} hours ago`;
-    return date.toLocaleDateString();
-  };
-
   return (
     <div className="widget h-full flex flex-col">
       <div className="widget-header">
@@ -336,7 +322,7 @@ export default function BookmarksWidget({ widget }: Props) {
         </div>
       </div>
 
-      <div className="widget-content flex-1 custom-scrollbar">
+      <div className="widget-content flex-1 custom-scrollbar" style={{ overflowX: 'hidden', overflowY: 'auto' }}>
         {bookmarks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-3">
             <div
@@ -353,18 +339,6 @@ export default function BookmarksWidget({ widget }: Props) {
           </div>
         ) : (
           <>
-            <div
-              className="text-xs mb-2"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Last synced: {getLastSyncText()}
-              {config.foldersToShow.length > 0 && (
-                <>
-                  {' • '}
-                  Showing {config.foldersToShow.length} folder{config.foldersToShow.length !== 1 ? 's' : ''}
-                </>
-              )}
-            </div>
             {displayedBookmarks.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full gap-3">
                 <div
@@ -474,12 +448,6 @@ function GridView({
             {/* Folders Section */}
             {folders.length > 0 && (
               <div className="mb-3">
-                <div
-                  className="text-xs font-semibold mb-1.5"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  📁 FOLDERS
-                </div>
                 <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 1fr))' }}>
                   {folders.map((folder) => (
                     <button
@@ -510,12 +478,6 @@ function GridView({
             {/* Bookmarks Section */}
             {bookmarksOnly.length > 0 && (
               <div>
-                <div
-                  className="text-xs font-semibold mb-1.5"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  🔖 BOOKMARKS
-                </div>
                 <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 1fr))' }}>
                   {bookmarksOnly.map((bookmark) => (
                     <button
