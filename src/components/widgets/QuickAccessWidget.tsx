@@ -110,6 +110,7 @@ export default function QuickAccessWidget({ widget }: Props) {
           ) : (
             <button
               onClick={() => setIsEditingName(true)}
+              onMouseDown={(e) => e.stopPropagation()}
               className="font-semibold text-sm hover:opacity-70 transition-opacity text-left truncate"
               style={{ color: 'var(--text)' }}
               title="Click to edit name"

@@ -28,7 +28,7 @@ export const DEFAULT_CONFIG: Config = {
       name: 'Search',
       emoji: '🔍',
       position: { x: 0, y: 0 },
-      size: { w: 12, h: 1 },
+      size: { w: 24, h: 1 },
       config: {
         placeholder: 'Search bookmarks and quick access...',
         maxResults: 10,
@@ -44,7 +44,7 @@ export const DEFAULT_CONFIG: Config = {
       name: 'Bookmarks',
       emoji: '📚',
       position: { x: 0, y: 1 },
-      size: { w: 6, h: 4 },
+      size: { w: 12, h: 4 },
       config: {
         syncEnabled: true,
         foldersToShow: [],
@@ -61,8 +61,8 @@ export const DEFAULT_CONFIG: Config = {
       type: 'quickAccess',
       name: 'Quick Access',
       emoji: '⭐',
-      position: { x: 6, y: 1 },
-      size: { w: 6, h: 4 },
+      position: { x: 12, y: 1 },
+      size: { w: 12, h: 4 },
       config: {
         links: [],
         displayStyle: 'list',

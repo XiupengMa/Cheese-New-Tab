@@ -12,9 +12,12 @@ interface Props {
 export default function SearchWidget({ widget }: Props) {
   const config = widget.config as SearchConfig;
   const removeWidget = useStore((state) => state.removeWidget);
+  const updateWidget = useStore((state) => state.updateWidget);
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [editedName, setEditedName] = useState(widget.name);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const resultRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -81,6 +84,18 @@ export default function SearchWidget({ widget }: Props) {
     }
   };
 
+  const handleSaveName = () => {
+    if (editedName.trim() && editedName !== widget.name) {
+      updateWidget(widget.id, { name: editedName.trim() });
+    }
+    setIsEditingName(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditedName(widget.name);
+    setIsEditingName(false);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen || searchResults.length === 0) return;
 
@@ -127,9 +142,34 @@ export default function SearchWidget({ widget }: Props) {
       <div className="widget-header">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <span className="text-base">{widget.emoji}</span>
-          <span className="font-semibold text-sm" style={{ color: 'var(--text)' }}>
-            {widget.name}
-          </span>
+          {isEditingName ? (
+            <input
+              type="text"
+              value={editedName}
+              onChange={(e) => setEditedName(e.target.value)}
+              onBlur={handleSaveName}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSaveName();
+                } else if (e.key === 'Escape') {
+                  handleCancelEdit();
+                }
+              }}
+              autoFocus
+              className="input text-sm py-0 px-2 h-6"
+              style={{ minWidth: '100px', maxWidth: '200px' }}
+            />
+          ) : (
+            <button
+              onClick={() => setIsEditingName(true)}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="font-semibold text-sm hover:opacity-70 transition-opacity text-left truncate"
+              style={{ color: 'var(--text)' }}
+              title="Click to edit name"
+            >
+              {widget.name}
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-1" onMouseDown={(e) => e.stopPropagation()}>
           <button
