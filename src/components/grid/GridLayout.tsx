@@ -19,7 +19,10 @@ export default function GridLayout() {
     const saved = localStorage.getItem('debugPanelOpen');
     return saved === 'true';
   });
-  const [showGridLines, setShowGridLines] = useState(true);
+  const [showGridLines, setShowGridLines] = useState(() => {
+    const saved = localStorage.getItem('gridLinesVisible');
+    return saved === 'true';
+  });
   const [viewportWidth, setViewportWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
 
   // Track viewport width changes
@@ -33,6 +36,11 @@ export default function GridLayout() {
   useEffect(() => {
     localStorage.setItem('debugPanelOpen', showDebug.toString());
   }, [showDebug]);
+
+  // Save grid lines state to localStorage
+  useEffect(() => {
+    localStorage.setItem('gridLinesVisible', showGridLines.toString());
+  }, [showGridLines]);
 
   // Add critical grid styles
   const gridStyles = `
@@ -202,7 +210,7 @@ export default function GridLayout() {
         <div
           style={{
             position: 'fixed',
-            top: '80px',
+            bottom: '80px',
             right: '20px',
             backgroundColor: 'var(--widget-bg)',
             backdropFilter: 'blur(20px) saturate(180%)',
@@ -215,7 +223,7 @@ export default function GridLayout() {
             color: 'var(--text)',
             zIndex: 1000,
             maxWidth: '350px',
-            maxHeight: '80vh',
+            maxHeight: '60vh',
             overflow: 'auto',
             boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.15)',
           }}
@@ -292,7 +300,7 @@ export default function GridLayout() {
           onClick={() => setShowDebug(true)}
           style={{
             position: 'fixed',
-            top: '80px',
+            bottom: '20px',
             right: '20px',
             backgroundColor: 'var(--widget-bg)',
             backdropFilter: 'blur(20px) saturate(180%)',

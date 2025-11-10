@@ -373,13 +373,19 @@ function LinkModal({
       onClick={onClose}
     >
       <div
-        className="rounded-xl p-6 w-full max-w-md"
-        style={{ backgroundColor: "var(--widget-bg)" }}
+        className="rounded-xl border p-6 w-full max-w-md"
+        style={{
+          backgroundColor: "rgba(255, 255, 255, 0.75)",
+          borderColor: "var(--border)",
+          backdropFilter: "blur(20px) saturate(180%)",
+          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+          boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.4)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <h2
           className="text-xl font-semibold mb-4"
-          style={{ color: "var(--text)" }}
+          style={{ color: "#1a1a1a" }}
         >
           {link ? "Edit Link" : "Add Link"}
         </h2>
@@ -388,7 +394,7 @@ function LinkModal({
           <div>
             <label
               className="block text-sm mb-2"
-              style={{ color: "var(--text)" }}
+              style={{ color: "#1a1a1a" }}
             >
               URL *
             </label>
@@ -406,7 +412,7 @@ function LinkModal({
           <div>
             <label
               className="block text-sm mb-2"
-              style={{ color: "var(--text)" }}
+              style={{ color: "#1a1a1a" }}
             >
               Title (optional)
             </label>
