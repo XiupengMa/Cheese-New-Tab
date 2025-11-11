@@ -4,7 +4,7 @@ export const DEFAULT_CONFIG: Config = {
   version: '1.0.0',
   lastModified: new Date().toISOString(),
   user: {
-    theme: 'dark',
+    theme: 'light',
     gridColumns: 12,
     rowHeight: 100,
     gap: 16,

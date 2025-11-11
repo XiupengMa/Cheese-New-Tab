@@ -754,7 +754,7 @@ Configuration
 ├── Version: "1.0.0"
 ├── Last Modified: "2025-11-08T10:30:00Z"
 ├── User Preferences
-│   ├── Theme: "dark"
+│   ├── Theme: "light"
 │   ├── Grid Columns: 12
 │   ├── Row Height: 100
 │   └── Gap: 16

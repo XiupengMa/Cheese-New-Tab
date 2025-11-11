@@ -133,7 +133,7 @@ All configuration is stored in Chrome's local storage. You can export/import you
 
 ### Default Configuration
 
-- **Theme**: Dark
+- **Theme**: Light
 - **Grid**: 12 columns, 100px row height, 16px gap
 - **Widgets**: Search (top), Bookmarks (left), Quick Access (right)
 
