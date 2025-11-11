@@ -37,7 +37,7 @@ export default function QuickAccessWidget({ widget }: Props) {
   };
 
   const handleLinkClick = (url: string) => {
-    window.open(url, "_blank");
+    window.location.href = url;
   };
 
   const handleAddLink = (

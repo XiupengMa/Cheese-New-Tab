@@ -1,0 +1,79 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="widget-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.95" />
+      <stop offset="100%" style="stop-color:#e0e7ff;stop-opacity:0.9" />
+    </linearGradient>
+
+    <!-- Glass effect filter -->
+    <filter id="glass-blur">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
+    </filter>
+  </defs>
+
+  <!-- Main background with rounded corners -->
+  <rect width="128" height="128" rx="28" fill="url(#bg-gradient)"/>
+
+  <!-- Widget grid representation with glassmorphism -->
+  <!-- Top left widget - large -->
+  <g opacity="0.95">
+    <rect x="16" y="16" width="44" height="44" rx="8" fill="url(#widget-gradient)" />
+    <rect x="16" y="16" width="44" height="44" rx="8" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+
+  <!-- Top right widget - square -->
+  <g opacity="0.95">
+    <rect x="68" y="16" width="44" height="44" rx="8" fill="url(#widget-gradient)" />
+    <rect x="68" y="16" width="44" height="44" rx="8" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+
+  <!-- Middle left widget - wide -->
+  <g opacity="0.95">
+    <rect x="16" y="68" width="44" height="21" rx="6" fill="url(#widget-gradient)" />
+    <rect x="16" y="68" width="44" height="21" rx="6" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+
+  <!-- Middle right widget - tall -->
+  <g opacity="0.95">
+    <rect x="68" y="68" width="44" height="44" rx="8" fill="url(#widget-gradient)" />
+    <rect x="68" y="68" width="44" height="44" rx="8" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+
+  <!-- Bottom left widget - small -->
+  <g opacity="0.95">
+    <rect x="16" y="97" width="44" height="15" rx="5" fill="url(#widget-gradient)" />
+    <rect x="16" y="97" width="44" height="15" rx="5" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+
+  <!-- Decorative elements inside widgets to show content -->
+  <!-- Widget 1 - Search bar -->
+  <rect x="22" y="28" width="32" height="4" rx="2" fill="#3b82f6" opacity="0.4"/>
+
+  <!-- Widget 2 - List items -->
+  <rect x="74" y="24" width="16" height="3" rx="1.5" fill="#3b82f6" opacity="0.3"/>
+  <rect x="74" y="32" width="24" height="3" rx="1.5" fill="#3b82f6" opacity="0.3"/>
+  <rect x="74" y="40" width="20" height="3" rx="1.5" fill="#3b82f6" opacity="0.3"/>
+
+  <!-- Widget 3 - Icon grid -->
+  <circle cx="26" cy="76" r="3" fill="#3b82f6" opacity="0.35"/>
+  <circle cx="36" cy="76" r="3" fill="#3b82f6" opacity="0.35"/>
+  <circle cx="46" cy="76" r="3" fill="#3b82f6" opacity="0.35"/>
+
+  <!-- Widget 4 - Folders -->
+  <rect x="74" y="76" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="90" y="76" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="74" y="92" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="90" y="92" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+
+  <!-- Widget 5 - Stats/bar -->
+  <rect x="22" y="102" width="8" height="5" rx="1.5" fill="#3b82f6" opacity="0.35"/>
+  <rect x="32" y="102" width="12" height="5" rx="1.5" fill="#3b82f6" opacity="0.35"/>
+
+  <!-- Subtle glow effect -->
+  <rect width="128" height="128" rx="28" fill="url(#bg-gradient)" opacity="0.1"/>
+</svg>

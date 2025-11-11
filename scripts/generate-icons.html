@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate Extension Icons</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #1a1a1a;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .preview-item {
+      text-align: center;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+    .preview-item canvas {
+      margin: 10px auto;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .preview-item label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    .success {
+      margin-top: 20px;
+      padding: 12px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      color: #166534;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Extension Icon Generator</h1>
+    <p>Preview and download icons in all required sizes for Chrome Web Store</p>
+
+    <div class="preview-grid">
+      <div class="preview-item">
+        <label>16×16 (Favicon)</label>
+        <canvas id="icon-16" width="16" height="16"></canvas>
+      </div>
+      <div class="preview-item">
+        <label>32×32 (Toolbar)</label>
+        <canvas id="icon-32" width="32" height="32"></canvas>
+      </div>
+      <div class="preview-item">
+        <label>48×48 (Extension Page)</label>
+        <canvas id="icon-48" width="48" height="48"></canvas>
+      </div>
+      <div class="preview-item">
+        <label>128×128 (Web Store)</label>
+        <canvas id="icon-128" width="128" height="128"></canvas>
+      </div>
+    </div>
+
+    <button onclick="downloadAllIcons()">Download All Icons</button>
+    <div class="success" id="success-message">
+      ✓ All icons downloaded successfully! Check your Downloads folder.
+    </div>
+  </div>
+
+  <script>
+    const sizes = [16, 32, 48, 128];
+
+    // Embedded SVG data
+    const svgText = `<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="widget-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.95" />
+      <stop offset="100%" style="stop-color:#e0e7ff;stop-opacity:0.9" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg-gradient)"/>
+  <g opacity="0.95">
+    <rect x="16" y="16" width="44" height="44" rx="8" fill="url(#widget-gradient)" />
+    <rect x="16" y="16" width="44" height="44" rx="8" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+  <g opacity="0.95">
+    <rect x="68" y="16" width="44" height="44" rx="8" fill="url(#widget-gradient)" />
+    <rect x="68" y="16" width="44" height="44" rx="8" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+  <g opacity="0.95">
+    <rect x="16" y="68" width="44" height="21" rx="6" fill="url(#widget-gradient)" />
+    <rect x="16" y="68" width="44" height="21" rx="6" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+  <g opacity="0.95">
+    <rect x="68" y="68" width="44" height="44" rx="8" fill="url(#widget-gradient)" />
+    <rect x="68" y="68" width="44" height="44" rx="8" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+  <g opacity="0.95">
+    <rect x="16" y="97" width="44" height="15" rx="5" fill="url(#widget-gradient)" />
+    <rect x="16" y="97" width="44" height="15" rx="5" fill="none" stroke="white" stroke-width="1.5" opacity="0.3"/>
+  </g>
+  <rect x="22" y="28" width="32" height="4" rx="2" fill="#3b82f6" opacity="0.4"/>
+  <rect x="74" y="24" width="16" height="3" rx="1.5" fill="#3b82f6" opacity="0.3"/>
+  <rect x="74" y="32" width="24" height="3" rx="1.5" fill="#3b82f6" opacity="0.3"/>
+  <rect x="74" y="40" width="20" height="3" rx="1.5" fill="#3b82f6" opacity="0.3"/>
+  <circle cx="26" cy="76" r="3" fill="#3b82f6" opacity="0.35"/>
+  <circle cx="36" cy="76" r="3" fill="#3b82f6" opacity="0.35"/>
+  <circle cx="46" cy="76" r="3" fill="#3b82f6" opacity="0.35"/>
+  <rect x="74" y="76" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="90" y="76" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="74" y="92" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="90" y="92" width="12" height="10" rx="2" fill="#3b82f6" opacity="0.3"/>
+  <rect x="22" y="102" width="8" height="5" rx="1.5" fill="#3b82f6" opacity="0.35"/>
+  <rect x="32" y="102" width="12" height="5" rx="1.5" fill="#3b82f6" opacity="0.35"/>
+  <rect width="128" height="128" rx="28" fill="url(#bg-gradient)" opacity="0.1"/>
+</svg>`;
+
+    async function loadAndRenderIcons() {
+      const img = new Image();
+
+      img.onload = function() {
+        sizes.forEach(size => {
+          const canvas = document.getElementById(`icon-${size}`);
+          const ctx = canvas.getContext('2d');
+
+          // Enable anti-aliasing for smoother rendering
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          // Draw the SVG at the target size
+          ctx.drawImage(img, 0, 0, size, size);
+        });
+      };
+
+      // Convert SVG to data URL
+      const blob = new Blob([svgText], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      img.src = url;
+    }
+
+    function downloadAllIcons() {
+      sizes.forEach(size => {
+        const canvas = document.getElementById(`icon-${size}`);
+        const link = document.createElement('a');
+        link.download = `icon${size}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+
+      document.getElementById('success-message').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('success-message').style.display = 'none';
+      }, 3000);
+    }
+
+    // Load icons on page load
+    loadAndRenderIcons();
+  </script>
+</body>
+</html>

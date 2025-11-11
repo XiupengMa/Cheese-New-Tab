@@ -1,16 +1,21 @@
-# Chrome Landing Page
+# 🧀 Cheese New Tab
 
-A highly customizable Chrome new tab page with drag-and-drop widgets, search functionality, and cloud sync capabilities.
+Transform your Chrome new tab into a personalized dashboard with drag-and-drop widgets!
 
-## Features
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Manifest](https://img.shields.io/badge/manifest-v3-orange)
+
+## ✨ Features
 
 - **🔍 Universal Search** - Fuzzy search across all bookmarks and quick access links
-- **📚 Bookmarks Widget** - Sync and browse Chrome bookmarks with folder structure
-- **⭐ Quick Access Widget** - Manage custom links with list and icon layouts
-- **🎨 Customizable Grid** - Drag and drop widgets to arrange your perfect layout
-- **🌓 Theme Support** - Light, dark, and auto themes
+- **📚 Bookmarks Widget** - Sync and browse Chrome bookmarks with folder structure, icon/list views, adjustable sizes
+- **⚡ Quick Access Widget** - Custom links with icon grid or list layouts, real favicons (even for authenticated sites)
+- **🎨 Customizable Grid** - Drag and drop widgets, resize to fit your workflow
+- **💎 Glassmorphism UI** - Beautiful liquid glass effects and modern design
+- **📐 Flexible Layouts** - Adjustable icon sizes (16-64px) for both widget types
 - **💾 Auto-Save** - All changes saved automatically to local storage
-- **☁️ Cloud Sync** - (Coming soon) Sync settings across devices
+- **🔒 Privacy-First** - No tracking, no analytics, all data stored locally
 
 ## Getting Started
 
@@ -57,6 +62,7 @@ Then load the `dist` folder as an unpacked extension in Chrome. The extension wi
 
 - `npm run dev` - Start development server
 - `npm run build` - Build for production
+- `npm run pack` - Create distribution package (ZIP) for Chrome Web Store
 - `npm run preview` - Preview production build
 - `npm run lint` - Lint code
 - `npm run lint:fix` - Fix linting issues
@@ -165,12 +171,22 @@ All configuration is stored in Chrome's local storage. You can export/import you
 - `Cmd/Ctrl + ,` - Open settings
 - `Escape` - Close modals/dropdowns
 
-## Privacy
+## 🔒 Privacy
 
 - **No tracking**: Zero analytics or telemetry
 - **Local-first**: All data stored locally in your browser
-- **No external requests**: Except for favicon fetching (Google Favicon API)
+- **No external requests**: Except for favicon fetching from public services
 - **Open source**: Inspect the code to verify
+
+See [PRIVACY.md](PRIVACY.md) for full privacy policy.
+
+## 📦 Publishing
+
+Ready to publish to Chrome Web Store? See [PUBLISHING.md](PUBLISHING.md) for:
+- Pre-publishing checklist
+- Store listing information
+- Screenshots guide
+- Step-by-step publishing instructions
 
 ## Roadmap
 

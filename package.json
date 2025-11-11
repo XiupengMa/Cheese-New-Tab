@@ -1,12 +1,13 @@
 {
-  "name": "chrome-landing",
+  "name": "cheese-new-tab",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Customizable Chrome landing page with drag-and-drop widgets",
+  "description": "Cheese New Tab - Customizable Chrome landing page with drag-and-drop widgets",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "pack": "npm run build && cd dist && zip -r ../cheese-new-tab-1.0.0.zip . && cd .. && echo '✅ Created cheese-new-tab-1.0.0.zip'",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint . --ext ts,tsx --fix",

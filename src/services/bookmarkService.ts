@@ -30,17 +30,25 @@ class BookmarkService {
   private static transformBookmarkTree(
     nodes: chrome.bookmarks.BookmarkTreeNode[]
   ): BookmarkNode[] {
-    return nodes.map((node) => ({
-      id: node.id,
-      title: node.title || 'Untitled',
-      url: node.url,
-      dateAdded: node.dateAdded,
-      parentId: node.parentId,
-      type: node.url ? 'bookmark' : 'folder',
-      children: node.children
-        ? this.transformBookmarkTree(node.children)
-        : undefined,
-    }));
+    return nodes.map((node) => {
+      // Set root bookmark folder name to "Bookmarks" instead of "Untitled"
+      let title = node.title || 'Untitled';
+      if (!node.url && !node.parentId && node.id === '0') {
+        title = 'Bookmarks';
+      }
+
+      return {
+        id: node.id,
+        title,
+        url: node.url,
+        dateAdded: node.dateAdded,
+        parentId: node.parentId,
+        type: node.url ? 'bookmark' : 'folder',
+        children: node.children
+          ? this.transformBookmarkTree(node.children)
+          : undefined,
+      };
+    });
   }
 
   /**
@@ -130,6 +138,7 @@ class BookmarkService {
     }
 
     const result: BookmarkNode[] = [];
+    const folderIdSet = new Set(folderIds);
 
     function findFolder(nodes: BookmarkNode[], targetId: string): BookmarkNode | null {
       for (const node of nodes) {
@@ -144,8 +153,32 @@ class BookmarkService {
       return null;
     }
 
-    // Find and include each selected folder
+    // Helper to check if any ancestor of a folder is in the selected list
+    function hasSelectedAncestor(nodes: BookmarkNode[], targetId: string, ancestors: string[] = []): boolean {
+      for (const node of nodes) {
+        if (node.type === 'folder') {
+          if (node.id === targetId) {
+            // Check if any ancestor is in the selected set
+            return ancestors.some(ancestorId => folderIdSet.has(ancestorId));
+          }
+          if (node.children) {
+            const found = hasSelectedAncestor(node.children, targetId, [...ancestors, node.id]);
+            if (node.id === targetId || found !== false) {
+              return found;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    // Find and include each selected folder, but skip if parent is also selected
     for (const folderId of folderIds) {
+      // Skip this folder if any of its ancestors are also selected
+      if (hasSelectedAncestor(nodes, folderId)) {
+        continue;
+      }
+
       const folder = findFolder(nodes, folderId);
       if (folder) {
         result.push(folder);

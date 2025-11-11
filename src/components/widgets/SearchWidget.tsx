@@ -72,10 +72,7 @@ export default function SearchWidget({ widget }: Props) {
   }, []);
 
   const handleResultClick = (url: string) => {
-    window.open(url, '_blank');
-    setQuery('');
-    setIsOpen(false);
-    setSelectedIndex(-1);
+    window.location.href = url;
   };
 
   const handleDelete = () => {

@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Search, Bookmark, Zap } from 'lucide-react';
 import EmojiPicker from '@/components/common/EmojiPicker';
+import FolderSelectorModal from '@/components/modals/FolderSelectorModal';
+import BookmarkService from '@/services/bookmarkService';
+import { useStore } from '@/store';
 import type { WidgetType, Widget, SearchConfig, BookmarksConfig, QuickAccessConfig } from '@/types';
 
 interface Props {
@@ -65,6 +69,12 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
   const [selectedType, setSelectedType] = useState<WidgetType | null>(null);
   const [widgetName, setWidgetName] = useState('');
   const [widgetEmoji, setWidgetEmoji] = useState('📌');
+  const [showFolderSelector, setShowFolderSelector] = useState(false);
+  const [selectedFolders, setSelectedFolders] = useState<string[]>([]);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const bookmarks = useStore((state) => state.bookmarks);
+  const setBookmarks = useStore((state) => state.setBookmarks);
 
   // Set default emoji when widget type is selected
   useEffect(() => {
@@ -78,11 +88,57 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
     }
   }, [selectedType]);
 
-  const handleAdd = () => {
+  const handleSync = async () => {
+    if (!BookmarkService.isAvailable()) {
+      alert('Bookmarks API not available. Please use this extension in Chrome.');
+      return;
+    }
+
+    setIsSyncing(true);
+
+    try {
+      const fetchedBookmarks = await BookmarkService.fetchBookmarks();
+      setBookmarks(fetchedBookmarks);
+    } catch (error) {
+      console.error('Failed to sync bookmarks:', error);
+      alert(`Failed to sync bookmarks: ${error}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleAdd = async () => {
     if (!selectedType || !widgetName.trim() || !widgetEmoji.trim()) return;
+
+    // For bookmarks widget, show folder selector
+    if (selectedType === 'bookmarks') {
+      // Sync bookmarks if not already synced
+      if (bookmarks.length === 0) {
+        await handleSync();
+      }
+      setShowFolderSelector(true);
+      return;
+    }
+
+    // For other widget types, create immediately
+    createWidget([]);
+  };
+
+  const createWidget = (foldersToShow: string[]) => {
+    if (!selectedType) return;
 
     const widgetTypeConfig = WIDGET_TYPES.find((w) => w.type === selectedType);
     if (!widgetTypeConfig) return;
+
+    let config = DEFAULT_CONFIGS[selectedType];
+
+    // For bookmarks widget, set selected folders
+    if (selectedType === 'bookmarks') {
+      config = {
+        ...config,
+        foldersToShow,
+      } as BookmarksConfig;
+    }
 
     const newWidget: Widget = {
       id: `${selectedType}_${Date.now()}`,
@@ -91,12 +147,18 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
       emoji: widgetEmoji.trim(),
       position: { x: 0, y: 0 },
       size: widgetTypeConfig.defaultSize,
-      config: DEFAULT_CONFIGS[selectedType],
+      config,
       visible: true,
     };
 
     onAdd(newWidget);
     onClose();
+  };
+
+  const handleFolderSelectionSave = (folderIds: string[]) => {
+    setSelectedFolders(folderIds);
+    setShowFolderSelector(false);
+    createWidget(folderIds);
   };
 
   const selectedWidgetType = WIDGET_TYPES.find((w) => w.type === selectedType);
@@ -204,17 +266,28 @@ export default function AddWidgetModal({ onClose, onAdd }: Props) {
           </button>
           <button
             onClick={handleAdd}
-            disabled={!selectedType || !widgetName.trim() || !widgetEmoji.trim()}
+            disabled={!selectedType || !widgetName.trim() || !widgetEmoji.trim() || isSyncing}
             className="btn-primary flex-1"
             style={{
-              opacity: !selectedType || !widgetName.trim() || !widgetEmoji.trim() ? 0.5 : 1,
-              cursor: !selectedType || !widgetName.trim() || !widgetEmoji.trim() ? 'not-allowed' : 'pointer',
+              opacity: !selectedType || !widgetName.trim() || !widgetEmoji.trim() || isSyncing ? 0.5 : 1,
+              cursor: !selectedType || !widgetName.trim() || !widgetEmoji.trim() || isSyncing ? 'not-allowed' : 'pointer',
             }}
           >
-            Add Widget
+            {isSyncing ? 'Syncing...' : selectedType === 'bookmarks' ? 'Next' : 'Add Widget'}
           </button>
         </div>
       </div>
+
+      {/* Folder Selector Modal for Bookmarks */}
+      {showFolderSelector && createPortal(
+        <FolderSelectorModal
+          bookmarkTree={bookmarks}
+          selectedFolders={selectedFolders}
+          onSave={handleFolderSelectionSave}
+          onClose={() => setShowFolderSelector(false)}
+        />,
+        document.body
+      )}
     </div>
   );
 }

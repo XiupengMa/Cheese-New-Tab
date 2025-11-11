@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { copyFileSync } from 'fs';
+import { copyFileSync, existsSync, mkdirSync } from 'fs';
 
 export default defineConfig({
   plugins: [
@@ -10,6 +10,22 @@ export default defineConfig({
       name: 'copy-manifest',
       closeBundle() {
         copyFileSync('manifest.json', 'dist/manifest.json');
+
+        // Copy icon files if they exist
+        const iconSizes = [16, 32, 48, 128];
+
+        // Create icons directory in dist
+        const iconsDir = 'dist/icons';
+        if (!existsSync(iconsDir)) {
+          mkdirSync(iconsDir, { recursive: true });
+        }
+
+        iconSizes.forEach(size => {
+          const iconFile = `public/icons/icon${size}.png`;
+          if (existsSync(iconFile)) {
+            copyFileSync(iconFile, `dist/icons/icon${size}.png`);
+          }
+        });
       }
     }
   ],

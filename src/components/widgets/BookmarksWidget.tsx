@@ -4,6 +4,7 @@ import { RefreshCw, ChevronRight, ChevronDown, Folder, ExternalLink, Trash2, Set
 import { useStore } from '@/store';
 import BookmarkService from '@/services/bookmarkService';
 import Favicon from '@/components/common/Favicon';
+import FolderSelectorModal from '@/components/modals/FolderSelectorModal';
 import { ICON_SIZE_CONSTRAINTS } from '@/utils/constants';
 import type { Widget, BookmarksConfig, BookmarkNode } from '@/types';
 
@@ -190,7 +191,7 @@ export default function BookmarksWidget({ widget }: Props) {
   };
 
   const handleBookmarkClick = (url: string) => {
-    window.open(url, '_blank');
+    window.location.href = url;
   };
 
   const renderBookmarkTree = (nodes: BookmarkNode[], level: number = 0) => {
@@ -546,180 +547,6 @@ function GridView({
             )}
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-// Folder Selector Modal Component
-function FolderSelectorModal({
-  bookmarkTree,
-  selectedFolders,
-  onSave,
-  onClose,
-}: {
-  bookmarkTree: BookmarkNode[];
-  selectedFolders: string[];
-  onSave: (folderIds: string[]) => void;
-  onClose: () => void;
-}) {
-  const [selected, setSelected] = useState<Set<string>>(new Set(selectedFolders));
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
-
-  const toggleFolder = (folderId: string) => {
-    const newSelected = new Set(selected);
-    if (newSelected.has(folderId)) {
-      newSelected.delete(folderId);
-    } else {
-      newSelected.add(folderId);
-    }
-    setSelected(newSelected);
-  };
-
-  const toggleExpanded = (folderId: string) => {
-    const newExpanded = new Set(expandedFolders);
-    if (newExpanded.has(folderId)) {
-      newExpanded.delete(folderId);
-    } else {
-      newExpanded.add(folderId);
-    }
-    setExpandedFolders(newExpanded);
-  };
-
-  const handleSelectAll = () => {
-    setSelected(new Set());
-  };
-
-  const handleSave = () => {
-    onSave(Array.from(selected));
-  };
-
-  const renderFolderTree = (nodes: BookmarkNode[], level: number = 0): JSX.Element[] => {
-    const elements: JSX.Element[] = [];
-
-    for (const node of nodes) {
-      if (node.type === 'folder' && node.title !== 'Bookmarks') {
-        const isExpanded = expandedFolders.has(node.id);
-        const hasChildren = node.children && node.children.some(c => c.type === 'folder');
-
-        elements.push(
-          <div key={node.id} style={{ marginLeft: level * 16 }}>
-            <label
-              className="flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-all"
-              style={{ backgroundColor: 'transparent' }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--border)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-              }}
-            >
-              {hasChildren && (
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleExpanded(node.id);
-                  }}
-                  className="p-0"
-                >
-                  {isExpanded ? (
-                    <ChevronDown size={16} style={{ color: 'var(--modal-text-secondary)' }} />
-                  ) : (
-                    <ChevronRight size={16} style={{ color: 'var(--modal-text-secondary)' }} />
-                  )}
-                </button>
-              )}
-              {!hasChildren && <div style={{ width: 16 }} />}
-              <input
-                type="checkbox"
-                checked={selected.has(node.id)}
-                onChange={() => toggleFolder(node.id)}
-                className="w-4 h-4"
-                style={{ accentColor: 'var(--accent)' }}
-                onClick={(e) => e.stopPropagation()}
-              />
-              <Folder size={16} style={{ color: 'var(--modal-text-secondary)' }} />
-              <span
-                className="flex-1 text-sm"
-                style={{ color: 'var(--modal-text)' }}
-              >
-                {node.title}
-              </span>
-            </label>
-
-            {isExpanded && hasChildren && node.children && (
-              <div className="mt-1">
-                {renderFolderTree(node.children, level + 1)}
-              </div>
-            )}
-          </div>
-        );
-      } else if (node.type === 'folder' && node.children) {
-        // Skip "Bookmarks" root folder but render its children
-        elements.push(...renderFolderTree(node.children, level));
-      }
-    }
-
-    return elements;
-  };
-
-  return (
-    <div
-      className="fixed inset-0 flex items-center justify-center z-50"
-      style={{ backgroundColor: 'var(--modal-overlay)' }}
-      onClick={onClose}
-    >
-      <div
-        className="rounded-xl border p-6 w-full max-w-md"
-        style={{
-          backgroundColor: 'var(--modal-bg)',
-          borderColor: 'var(--modal-border)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-          maxHeight: '80vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2
-          className="text-xl font-semibold mb-4"
-          style={{ color: 'var(--modal-text)' }}
-        >
-          Select Bookmark Folders
-        </h2>
-
-        <div className="mb-4">
-          <button
-            onClick={handleSelectAll}
-            className="btn-secondary text-sm"
-          >
-            {selected.size === 0 ? '✓ All Folders' : 'Show All Folders'}
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto custom-scrollbar mb-4 space-y-1">
-          {bookmarkTree.length > 0 ? (
-            renderFolderTree(bookmarkTree)
-          ) : (
-            <p
-              className="text-sm text-center py-4"
-              style={{ color: 'var(--modal-text-secondary)' }}
-            >
-              No folders found. Sync bookmarks first.
-            </p>
-          )}
-        </div>
-
-        <div className="flex gap-3">
-          <button onClick={handleSave} className="btn-primary flex-1">
-            Save ({selected.size === 0 ? 'All' : selected.size})
-          </button>
-          <button onClick={onClose} className="btn-secondary flex-1">
-            Cancel
-          </button>
-        </div>
       </div>
     </div>
   );
