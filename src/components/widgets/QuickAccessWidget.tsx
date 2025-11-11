@@ -36,8 +36,13 @@ export default function QuickAccessWidget({ widget }: Props) {
     updateWidgetConfig(widget.id, { iconSize: newSize });
   };
 
-  const handleLinkClick = (url: string) => {
-    window.location.href = url;
+  const handleLinkClick = (e: React.MouseEvent, url: string) => {
+    // Check if cmd (Mac) or ctrl (Windows/Linux) key is pressed
+    if (e.metaKey || e.ctrlKey) {
+      window.open(url, '_blank');
+    } else {
+      window.location.href = url;
+    }
   };
 
   const handleAddLink = (
@@ -236,7 +241,7 @@ function ListView({
 }: {
   links: QuickAccessLink[];
   showUrls: boolean;
-  onLinkClick: (url: string) => void;
+  onLinkClick: (e: React.MouseEvent, url: string) => void;
   onEdit: (link: QuickAccessLink) => void;
   onDelete: (id: string) => void;
 }) {
@@ -256,7 +261,7 @@ function ListView({
         >
           <Favicon url={link.url} size={20} fallback={link.title} />
           <button
-            onClick={() => onLinkClick(link.url)}
+            onClick={(e) => onLinkClick(e, link.url)}
             className="flex-1 text-left min-w-0"
           >
             <div
@@ -306,7 +311,7 @@ function IconView({
 }: {
   links: QuickAccessLink[];
   iconSize: number;
-  onLinkClick: (url: string) => void;
+  onLinkClick: (e: React.MouseEvent, url: string) => void;
   onEdit: (link: QuickAccessLink) => void;
   onDelete: (id: string) => void;
 }) {
@@ -326,7 +331,7 @@ function IconView({
           }}
         >
           <button
-            onClick={() => onLinkClick(link.url)}
+            onClick={(e) => onLinkClick(e, link.url)}
             className="flex flex-col items-center gap-1 w-full"
           >
             <Favicon url={link.url} size={iconSize} fallback={link.title} className="rounded-lg" />

@@ -71,8 +71,13 @@ export default function SearchWidget({ widget }: Props) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleResultClick = (url: string) => {
-    window.location.href = url;
+  const handleResultClick = (url: string, e?: React.MouseEvent) => {
+    // Check if cmd (Mac) or ctrl (Windows/Linux) key is pressed
+    if (e && (e.metaKey || e.ctrlKey)) {
+      window.open(url, '_blank');
+    } else {
+      window.location.href = url;
+    }
   };
 
   const handleDelete = () => {
@@ -235,7 +240,7 @@ export default function SearchWidget({ widget }: Props) {
                     <button
                       key={result.id}
                       ref={(el) => (resultRefs.current[globalIndex] = el)}
-                      onClick={() => handleResultClick(result.url)}
+                      onClick={(e) => handleResultClick(result.url, e)}
                       className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-opacity-50 transition-all text-left"
                       style={{
                         backgroundColor: isSelected ? 'var(--accent)' : 'transparent',
@@ -291,7 +296,7 @@ export default function SearchWidget({ widget }: Props) {
                     <button
                       key={result.id}
                       ref={(el) => (resultRefs.current[globalIndex] = el)}
-                      onClick={() => handleResultClick(result.url)}
+                      onClick={(e) => handleResultClick(result.url, e)}
                       className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-opacity-50 transition-all text-left"
                       style={{
                         backgroundColor: isSelected ? 'var(--accent)' : 'transparent',

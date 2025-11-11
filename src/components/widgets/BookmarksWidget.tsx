@@ -190,8 +190,13 @@ export default function BookmarksWidget({ widget }: Props) {
     return folder?.children || [];
   };
 
-  const handleBookmarkClick = (url: string) => {
-    window.location.href = url;
+  const handleBookmarkClick = (e: React.MouseEvent, url: string) => {
+    // Check if cmd (Mac) or ctrl (Windows/Linux) key is pressed
+    if (e.metaKey || e.ctrlKey) {
+      window.open(url, '_blank');
+    } else {
+      window.location.href = url;
+    }
   };
 
   const renderBookmarkTree = (nodes: BookmarkNode[], level: number = 0) => {
@@ -238,7 +243,7 @@ export default function BookmarksWidget({ widget }: Props) {
         return (
           <button
             key={node.id}
-            onClick={() => node.url && handleBookmarkClick(node.url)}
+            onClick={(e) => node.url && handleBookmarkClick(e, node.url)}
             className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-opacity-50 transition-all text-left group"
             style={{ marginLeft: level * 16, backgroundColor: 'transparent' }}
             onMouseEnter={(e) => {
@@ -433,7 +438,7 @@ function GridView({
   iconSize: number;
   onNavigateToFolder: (folder: BookmarkNode) => void;
   onNavigateToBreadcrumb: (index: number) => void;
-  onBookmarkClick: (url: string) => void;
+  onBookmarkClick: (e: React.MouseEvent, url: string) => void;
 }) {
   const folders = contents.filter(node => node.type === 'folder');
   const bookmarksOnly = contents.filter(node => node.type === 'bookmark');
@@ -521,7 +526,7 @@ function GridView({
                   {bookmarksOnly.map((bookmark) => (
                     <button
                       key={bookmark.id}
-                      onClick={() => bookmark.url && onBookmarkClick(bookmark.url)}
+                      onClick={(e) => bookmark.url && onBookmarkClick(e, bookmark.url)}
                       className="group flex flex-col items-center gap-1 p-2 rounded-lg transition-all"
                       style={{ backgroundColor: 'transparent' }}
                       onMouseEnter={(e) => {
